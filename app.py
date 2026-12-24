@@ -4,7 +4,6 @@ import matplotlib.pyplot as plt
 
 st.set_page_config(page_title="Quản lý điểm sinh viên", layout="centered")
 
-# CSS tạo điểm nhấn màu sắc đẹp, chữ không có dấu gạch ngang
 st.markdown(
     """
     <style>
@@ -90,7 +89,7 @@ data = {
 }
 df = pd.DataFrame(data)
 
-df["Tong_ket"] = (0.2 * df["Chuyên cần"] + 0.3 * df["Giữa kỳ"] + 0.5 * df["Cuối kỳ"]).round(2)
+df["Tổng kết"] = (0.2 * df["Chuyên cần"] + 0.3 * df["Giữa kỳ"] + 0.5 * df["Cuối kỳ"]).round(2)
 
 def xep_loai(diem):
     if diem >= 8.5:
@@ -102,36 +101,36 @@ def xep_loai(diem):
     else:
         return "Yếu"
 
-df["Xep_loai"] = df["Tong_ket"].apply(xep_loai)
+df["Xếp loại"] = df["Tổng kết"].apply(xep_loai)
 
 st.subheader("1. Bảng điểm của 10 sinh viên")
 st.dataframe(df, use_container_width=True, hide_index=True)
 
-diem_tb = df["Tong_ket"].mean()
-sv_cao = df.loc[df["Tong_ket"].idxmax()]
-sv_thap = df.loc[df["Tong_ket"].idxmin()]
-so_dat = (df["Tong_ket"] >= 5.0).sum()
+diem_tb = df["Tổng kết"].mean()
+sv_cao = df.loc[df["Tổng kết"].idxmax()]
+sv_thap = df.loc[df["Tổng kết"].idxmin()]
+so_dat = (df["Tổng kết"] >= 5.0).sum()
 
 st.subheader("2. Thống kê chung của lớp")
 c1, c2, c3, c4 = st.columns(4)
 with c1:
     st.markdown(
-        f'<div class="kpi-card"><div class="kpi-label">Điểm TB lớp</div><div class="kpi-value">{diem_tb:.2f}</div></div>',
+        f'<div class="kpi-card"><div class="kpi-label">Điểm trung bình lớp</div><div class="kpi-value">{diem_tb:.2f}</div></div>',
         unsafe_allow_html=True,
     )
 with c2:
     st.markdown(
-        f'<div class="kpi-card gold"><div class="kpi-label">Cao nhất</div><div class="kpi-value">{sv_cao["Họ và tên"]} ({sv_cao["Tong_ket"]})</div></div>',
+        f'<div class="kpi-card gold"><div class="kpi-label">Cao nhất</div><div class="kpi-value">{sv_cao["Họ và tên"]} ({sv_cao["Tổng kết"]})</div></div>',
         unsafe_allow_html=True,
     )
 with c3:
     st.markdown(
-        f'<div class="kpi-card orange"><div class="kpi-label">Thấp nhất</div><div class="kpi-value">{sv_thap["Họ và tên"]} ({sv_thap["Tong_ket"]})</div></div>',
+        f'<div class="kpi-card orange"><div class="kpi-label">Thấp nhất</div><div class="kpi-value">{sv_thap["Họ và tên"]} ({sv_thap["Tổng kết"]})</div></div>',
         unsafe_allow_html=True,
     )
 with c4:
     st.markdown(
-        f'<div class="kpi-card navy"><div class="kpi-label">Số SV đạt</div><div class="kpi-value">{so_dat}/{len(df)}</div></div>',
+        f'<div class="kpi-card navy"><div class="kpi-label">Số sinh viên đạt</div><div class="kpi-value">{so_dat}/{len(df)}</div></div>',
         unsafe_allow_html=True,
     )
 
@@ -143,12 +142,12 @@ s1, s2, s3, s4, s5 = st.columns(5)
 s1.metric("Chuyên cần", sv["Chuyên cần"])
 s2.metric("Giữa kỳ", sv["Giữa kỳ"])
 s3.metric("Cuối kỳ", sv["Cuối kỳ"])
-s4.metric("Tong_ket", sv["Tong_ket"])
-s5.metric("Xep_loai", sv["Xep_loai"])
+s4.metric("Tổng kết", sv["Tổng kết"])
+s5.metric("Xếp loại", sv["Xếp loại"])
 
 st.subheader("4. Biểu đồ điểm tổng kết")
 mau_cot = []
-for loai in df["Xep_loai"]:
+for loai in df["Xếp loại"]:
     if loai == "Giỏi":
         mau_cot.append("#16534B")
     elif loai == "Khá":
@@ -159,7 +158,7 @@ for loai in df["Xep_loai"]:
         mau_cot.append("#C0392B")
 
 fig, ax = plt.subplots(figsize=(9, 4.6))
-bars = ax.bar(df["Họ và tên"], df["Tong_ket"], color=mau_cot, edgecolor="none", width=0.62)
+bars = ax.bar(df["Họ và tên"], df["Tổng kết"], color=mau_cot, edgecolor="none", width=0.62)
 ax.set_title("Biểu đồ điểm tổng kết của 10 sinh viên", fontsize=13, fontweight="bold", color="#182B49", pad=12)
 ax.set_xlabel("Sinh viên", fontsize=10, fontweight="bold", color="#182B49")
 ax.set_ylabel("Điểm tổng kết", fontsize=10, fontweight="bold", color="#182B49")
@@ -168,12 +167,12 @@ ax.grid(axis="y", linestyle="--", alpha=0.45)
 ax.spines["top"].set_visible(False)
 ax.spines["right"].set_visible(False)
 
-for bar, val in zip(bars, df["Tong_ket"]):
+for bar, val in zip(bars, df["Tổng kết"]):
     ax.text(bar.get_x() + bar.get_width() / 2, val + 0.18, f"{val:.2f}", ha="center", va="bottom", fontsize=9, fontweight="bold", color="#182B49")
 
 st.pyplot(fig)
 
 st.markdown(
-    '<div class="footer-note">Người tạo ứng dụng: Hoàng Nguyễn Bảo Trâm · STT 53 · MSSV [MSSV của bạn]</div>',
+    '<div class="footer-note">Người tạo ứng dụng: Hoàng Nguyễn Bảo Trâm · STT 53 · MSSV [044308005354]</div>',
     unsafe_allow_html=True,
 )
